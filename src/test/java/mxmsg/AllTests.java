@@ -54,6 +54,12 @@ public final class AllTests {
         fails("BAD_MONEY", () -> Money.parse("EUR", "01.00"));
         fails("BAD_MONEY", () -> Money.of("EUR", -1));
         fails("BAD_MONEY", () -> Money.of("XXX", 1));
+        fails("BAD_MONEY", () -> Money.of(null, 1));
+        fails("BAD_MONEY", () -> new Money(null, 2, 1));
+        fails("BAD_MONEY", () -> Money.parse(null, "1.00"));
+        fails("BAD_MONEY", () -> Money.of("EUR", 1).plus(null));
+        check(Money.parse("EUR", "92233720368547758.07").minor() == Long.MAX_VALUE, "long max");
+        fails("BAD_MONEY", () -> Money.parse("EUR", "92233720368547758.08"));
         fails("BAD_MONEY", () -> Money.of("EUR", 1).plus(Money.of("UAH", 1)));
     }
 
