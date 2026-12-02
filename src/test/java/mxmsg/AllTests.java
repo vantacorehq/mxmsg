@@ -75,6 +75,7 @@ public final class AllTests {
         check(Rules.dateTime("2026-11-19T12:00:00Z").endsWith("Z"), "utc");
         fails("BAD_UETR", () -> Rules.uetr("a1b2c3d4-e5f6-3789-a012-3456789abcde"));
         check(Rules.uetr("A1B2C3D4-E5F6-4789-A012-3456789ABCDE").charAt(0) == 'a', "uetr lower");
+        fails("BAD_TOKEN", () -> Rules.token("ref\u0085value", 64, "BAD_TOKEN"));
         fails("BAD_ADDRESS", () -> new Pacs008.Address(null, null, null, "Berlin", "DEU"));
         fails("BAD_ADDRESS", () -> new Pacs008.Address("  x", null, null, "Berlin", "DE"));
     }
