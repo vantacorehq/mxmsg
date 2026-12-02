@@ -19,7 +19,7 @@ public final class Rules {
             throw new MxException("BAD_UETR", "missing");
         }
         String u = raw.toLowerCase();
-        if (!u.equals(raw.toLowerCase()) || !u.matches("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")) {
+        if (!u.matches("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")) {
             throw new MxException("BAD_UETR", raw);
         }
         return u;
@@ -31,7 +31,7 @@ public final class Rules {
         }
         for (int i = 0; i < raw.length(); i++) {
             char c = raw.charAt(i);
-            if (c < 0x20 || c == 0x7f) {
+            if (Character.isISOControl(c)) {
                 throw new MxException(code, "control character");
             }
         }
