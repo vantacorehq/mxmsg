@@ -20,6 +20,9 @@ public record Money(String currency, int scale, long minor) {
             Map.entry("JPY", 0));
 
     public Money {
+        if (currency == null) {
+            throw new MxException("BAD_MONEY", "currency is required");
+        }
         Integer known = SCALE.get(currency);
         if (known == null || known != scale) {
             throw new MxException("BAD_MONEY", "unsupported currency " + currency);
@@ -30,6 +33,9 @@ public record Money(String currency, int scale, long minor) {
     }
 
     public static Money of(String currency, long minor) {
+        if (currency == null) {
+            throw new MxException("BAD_MONEY", "currency is required");
+        }
         Integer scale = SCALE.get(currency);
         if (scale == null) {
             throw new MxException("BAD_MONEY", "unsupported currency " + currency);
@@ -46,10 +52,14 @@ public record Money(String currency, int scale, long minor) {
             throw new MxException("BAD_MONEY", "amount " + decimal);
         }
         String digits = decimal.replace(".", "");
-        if (digits.length() > 18) {
+        if (digits.length() > 19) {
             throw new MxException("BAD_MONEY", "amount too long");
         }
-        return new Money(currency, scale, Long.parseLong(digits));
+        try {
+            return new Money(currency, scale, Long.parseLong(digits));
+        } catch (NumberFormatException e) {
+            throw new MxException("BAD_MONEY", "amount overflow");
+        }
     }
 
     public String format() {
@@ -65,6 +75,9 @@ public record Money(String currency, int scale, long minor) {
     }
 
     public Money plus(Money other) {
+        if (other == null) {
+            throw new MxException("BAD_MONEY", "other amount is required");
+        }
         if (!currency.equals(other.currency)) {
             throw new MxException("BAD_MONEY", "mixed currencies");
         }
