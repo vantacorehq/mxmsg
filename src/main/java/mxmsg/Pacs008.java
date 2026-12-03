@@ -12,13 +12,30 @@ public final class Pacs008 {
 
     private Pacs008() {}
 
-    public record Address(String street, String building, String postCode, String town, String country) {
+    public record Address(
+            String street,
+            String building,
+            String postCode,
+            String town,
+            String country,
+            List<String> addressLines) {
         public Address {
             street = Rules.optional(street, 70, "BAD_ADDRESS");
             building = Rules.optional(building, 16, "BAD_ADDRESS");
             postCode = Rules.optional(postCode, 16, "BAD_ADDRESS");
             town = Rules.token(town, 35, "BAD_ADDRESS");
             country = Rules.country(country);
+            addressLines = addressLines == null ? List.of() : List.copyOf(addressLines);
+            if (addressLines.size() > 2) {
+                throw new MxException("BAD_ADDRESS", "at most two AdrLine elements");
+            }
+            for (String line : addressLines) {
+                Rules.token(line, 70, "BAD_ADDRESS");
+            }
+        }
+
+        public Address(String street, String building, String postCode, String town, String country) {
+            this(street, building, postCode, town, country, List.of());
         }
     }
 
@@ -200,12 +217,10 @@ public final class Pacs008 {
     }
 
     private static Address address(Element e) {
-        if (Xmls.child(e, NS, "AdrLine") != null) {
-            throw new MxException("BAD_ADDRESS", "unstructured address line");
-        }
-        Xmls.noExtras(e, NS, "StrtNm", "BldgNb", "PstCd", "TwnNm", "Ctry");
+        Xmls.noExtras(e, NS, "StrtNm", "BldgNb", "PstCd", "TwnNm", "Ctry", "AdrLine");
+        List<String> lines = children(e, "AdrLine").stream().map(Xmls::leaf).toList();
         return new Address(optionalLeaf(e, "StrtNm"), optionalLeaf(e, "BldgNb"), optionalLeaf(e, "PstCd"),
-                Xmls.leaf(Xmls.need(e, NS, "TwnNm")), Xmls.leaf(Xmls.need(e, NS, "Ctry")));
+                Xmls.leaf(Xmls.need(e, NS, "TwnNm")), Xmls.leaf(Xmls.need(e, NS, "Ctry")), lines);
     }
 
     private static String optionalLeaf(Element parent, String name) {
@@ -273,6 +288,9 @@ public final class Pacs008 {
         }
         text(doc, a, "TwnNm", address.town);
         text(doc, a, "Ctry", address.country);
+        for (String line : address.addressLines) {
+            text(doc, a, "AdrLine", line);
+        }
     }
 
     private static void account(Document doc, Element parent, String tag, String iban) {
