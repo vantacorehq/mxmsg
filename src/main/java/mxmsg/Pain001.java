@@ -222,11 +222,10 @@ public final class Pain001 {
     }
 
     private static Pacs008.Address address(Element e) {
-        if (Xmls.child(e, NS, "AdrLine") != null) {
-            throw new MxException("BAD_ADDRESS", "unstructured address line");
-        }
+        Xmls.noExtras(e, NS, "StrtNm", "BldgNb", "PstCd", "TwnNm", "Ctry", "AdrLine");
+        List<String> lines = children(e, "AdrLine").stream().map(Xmls::leaf).toList();
         return new Pacs008.Address(optionalLeaf(e, "StrtNm"), optionalLeaf(e, "BldgNb"), optionalLeaf(e, "PstCd"),
-                Xmls.leaf(Xmls.need(e, NS, "TwnNm")), Xmls.leaf(Xmls.need(e, NS, "Ctry")));
+                Xmls.leaf(Xmls.need(e, NS, "TwnNm")), Xmls.leaf(Xmls.need(e, NS, "Ctry")), lines);
     }
 
     private static String optionalLeaf(Element parent, String name) {
@@ -300,6 +299,9 @@ public final class Pain001 {
         }
         text(doc, a, "TwnNm", address.town());
         text(doc, a, "Ctry", address.country());
+        for (String line : address.addressLines()) {
+            text(doc, a, "AdrLine", line);
+        }
     }
 
     private static void account(Document doc, Element parent, String tag, String iban) {
