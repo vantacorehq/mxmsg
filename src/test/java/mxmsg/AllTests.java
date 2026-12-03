@@ -91,7 +91,16 @@ public final class AllTests {
         check(xml.contains("&"), "escaped");
         fails("BAD_IBAN", () -> Pacs008.read(xml.replace("DE89370400440532013000", "DE89370400440532013001")));
         fails("BAD_COUNT", () -> Pacs008.read(xml.replace("<NbOfTxs>1</NbOfTxs>", "<NbOfTxs>2</NbOfTxs>")));
-        fails("BAD_ADDRESS", () -> Pacs008.read(xml.replace("</TwnNm>", "</TwnNm><AdrLine>nowhere</AdrLine>")));
+        String hybridXml = xml.replace("</Ctry>", "</Ctry><AdrLine>Unit 5</AdrLine><AdrLine>Floor 2</AdrLine>");
+        Pacs008.Message hybrid = Pacs008.read(hybridXml);
+        check(hybrid.transactions().get(0).debtorAddress().addressLines().equals(List.of("Unit 5", "Floor 2")),
+                "pacs hybrid address parsed");
+        check(Pacs008.read(Pacs008.write(hybrid)).equals(hybrid), "pacs hybrid roundtrip");
+        String excessiveLines = xml.replace("</Ctry>",
+                "</Ctry><AdrLine>One</AdrLine><AdrLine>Two</AdrLine><AdrLine>Three</AdrLine>");
+        fails("BAD_ADDRESS", () -> Pacs008.read(excessiveLines));
+        fails("BAD_ADDRESS", () -> new Pacs008.Address(null, null, null, "Berlin", "DE",
+                List.of("One", "Two", "Three")));
         fails("BAD_XML", () -> Pacs008.read("<!DOCTYPE x [<!ENTITY e SYSTEM \"file:///etc/passwd\">]><x>&e;</x>"));
         fails("BAD_DATE", () -> new Pacs008.Tx(null, "E1", uetr(), Money.of("EUR", 1), "2023-02-29", "SHAR",
                 "A", addr(), Iban.validate("DE89370400440532013000"), "DEUTDEFF",
@@ -122,7 +131,14 @@ public final class AllTests {
         fails("BAD_MONEY", () -> new Pain001.Credit("E", Money.of("JPY", 1), "Cara", addr(),
                 "BE68539007547034", null, null).amount().plus(Money.of("EUR", 1)));
         fails("BAD_XML", () -> Pain001.read(xml.replace("<PmtMtd>TRF</PmtMtd>", "<PmtMtd>CHK</PmtMtd>")));
-        fails("BAD_ADDRESS", () -> Pain001.read(xml.replace("</TwnNm>", "</TwnNm><AdrLine>street only</AdrLine>")));
+        String hybridXml = xml.replace("</Ctry>", "</Ctry><AdrLine>Unit 5</AdrLine>");
+        Pain001.Message hybrid = Pain001.read(hybridXml);
+        check(hybrid.payments().get(0).debtorAddress().addressLines().equals(List.of("Unit 5")),
+                "pain debtor hybrid address parsed");
+        check(Pain001.read(Pain001.write(hybrid)).equals(hybrid), "pain hybrid roundtrip");
+        String excessiveLines = xml.replace("</Ctry>",
+                "</Ctry><AdrLine>One</AdrLine><AdrLine>Two</AdrLine><AdrLine>Three</AdrLine>");
+        fails("BAD_ADDRESS", () -> Pain001.read(excessiveLines));
     }
 
     static Pacs008.Message samplePacs() {
