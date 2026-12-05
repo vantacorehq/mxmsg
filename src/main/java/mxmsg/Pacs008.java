@@ -25,7 +25,14 @@ public final class Pacs008 {
             postCode = Rules.optional(postCode, 16, "BAD_ADDRESS");
             town = Rules.token(town, 35, "BAD_ADDRESS");
             country = Rules.country(country);
-            addressLines = addressLines == null ? List.of() : List.copyOf(addressLines);
+            if (addressLines == null) {
+                addressLines = List.of();
+            } else {
+                if (addressLines.stream().anyMatch(line -> line == null)) {
+                    throw new MxException("BAD_ADDRESS", "null address line");
+                }
+                addressLines = List.copyOf(addressLines);
+            }
             if (addressLines.size() > 2) {
                 throw new MxException("BAD_ADDRESS", "at most two AdrLine elements");
             }
@@ -93,6 +100,9 @@ public final class Pacs008 {
             instructedBic = Rules.bic(instructedBic);
             if (transactions == null || transactions.isEmpty() || transactions.size() > 1000) {
                 throw new MxException("BAD_COUNT", "transactions");
+            }
+            if (transactions.stream().anyMatch(tx -> tx == null)) {
+                throw new MxException("BAD_COUNT", "null transaction");
             }
             String currency = transactions.get(0).amount.currency();
             for (Tx tx : transactions) {

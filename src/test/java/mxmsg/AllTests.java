@@ -78,6 +78,14 @@ public final class AllTests {
         fails("BAD_TOKEN", () -> Rules.token("ref\u0085value", 64, "BAD_TOKEN"));
         fails("BAD_ADDRESS", () -> new Pacs008.Address(null, null, null, "Berlin", "DEU"));
         fails("BAD_ADDRESS", () -> new Pacs008.Address("  x", null, null, "Berlin", "DE"));
+        fails("BAD_ADDRESS", () -> new Pacs008.Address(null, null, null, "Berlin", "DE",
+                java.util.Arrays.asList("Unit 5", null)));
+        fails("BAD_COUNT", () -> new Pacs008.Message("M", "2026-11-19T12:00:00Z", "INDA",
+                "DEUTDEFF", "ABNANL2A", java.util.Arrays.asList((Pacs008.Tx) null)));
+        fails("BAD_COUNT", () -> new Pain001.Payment("P", "2026-11-20", "Alice", addr(),
+                "DE89370400440532013000", "DEUTDEFF", java.util.Arrays.asList((Pain001.Credit) null)));
+        fails("BAD_COUNT", () -> new Pain001.Message("M", "2026-11-19T12:00:00Z", "Alice",
+                java.util.Arrays.asList((Pain001.Payment) null)));
     }
 
     static void pacs() {
