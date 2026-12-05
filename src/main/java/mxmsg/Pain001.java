@@ -52,6 +52,9 @@ public final class Pain001 {
             if (credits == null || credits.isEmpty() || credits.size() > 1000) {
                 throw new MxException("BAD_COUNT", "credits");
             }
+            if (credits.stream().anyMatch(credit -> credit == null)) {
+                throw new MxException("BAD_COUNT", "null credit");
+            }
             credits = List.copyOf(credits);
         }
     }
@@ -63,6 +66,9 @@ public final class Pain001 {
             initiator = Rules.token(initiator, 140, "BAD_ADDRESS");
             if (payments == null || payments.isEmpty() || payments.size() > 100) {
                 throw new MxException("BAD_COUNT", "payments");
+            }
+            if (payments.stream().anyMatch(payment -> payment == null)) {
+                throw new MxException("BAD_COUNT", "null payment");
             }
             String currency = null;
             int n = 0;
