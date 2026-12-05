@@ -139,6 +139,10 @@ public final class AllTests {
         fails("BAD_MONEY", () -> new Pain001.Credit("E", Money.of("JPY", 1), "Cara", addr(),
                 "BE68539007547034", null, null).amount().plus(Money.of("EUR", 1)));
         fails("BAD_XML", () -> Pain001.read(xml.replace("<PmtMtd>TRF</PmtMtd>", "<PmtMtd>CHK</PmtMtd>")));
+        String unknownCreditChild = xml.replace("</CdtTrfTxInf>", "<Unexpected/><\\/CdtTrfTxInf>");
+        fails("BAD_XML", () -> Pain001.read(unknownCreditChild));
+        String unknownRemittanceChild = xml.replace("</Ustrd>", "</Ustrd><Unexpected/>");
+        fails("BAD_XML", () -> Pain001.read(unknownRemittanceChild));
         String hybridXml = xml.replace("</Ctry>", "</Ctry><AdrLine>Unit 5</AdrLine>");
         Pain001.Message hybrid = Pain001.read(hybridXml);
         check(hybrid.payments().get(0).debtorAddress().addressLines().equals(List.of("Unit 5")),
