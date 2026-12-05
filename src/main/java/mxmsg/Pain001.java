@@ -208,22 +208,39 @@ public final class Pain001 {
         Element pmt = Xmls.need(c, NS, "PmtId");
         String e2e = Xmls.leaf(Xmls.need(pmt, NS, "EndToEndId"));
         Xmls.noExtras(pmt, NS, "EndToEndId");
-        Element amt = Xmls.need(Xmls.need(c, NS, "Amt"), NS, "InstdAmt");
+
+        Element amount = Xmls.need(c, NS, "Amt");
+        Element amt = Xmls.need(amount, NS, "InstdAmt");
         Money money = Money.parse(amt.getAttribute("Ccy"), Xmls.leaf(amt));
+        Xmls.noExtras(amount, NS, "InstdAmt");
+
         String bic = null;
         Element agt = Xmls.child(c, NS, "CdtrAgt");
         if (agt != null) {
-            bic = Xmls.leaf(Xmls.need(Xmls.need(agt, NS, "FinInstnId"), NS, "BICFI"));
+            Element fin = Xmls.need(agt, NS, "FinInstnId");
+            bic = Xmls.leaf(Xmls.need(fin, NS, "BICFI"));
+            Xmls.noExtras(fin, NS, "BICFI");
+            Xmls.noExtras(agt, NS, "FinInstnId");
         }
+
         Element who = Xmls.need(c, NS, "Cdtr");
         String name = Xmls.leaf(Xmls.need(who, NS, "Nm"));
         Pacs008.Address address = address(Xmls.need(who, NS, "PstlAdr"));
-        String iban = Xmls.leaf(Xmls.need(Xmls.need(Xmls.need(c, NS, "CdtrAcct"), NS, "Id"), NS, "IBAN"));
+        Xmls.noExtras(who, NS, "Nm", "PstlAdr");
+
+        Element creditorAccount = Xmls.need(c, NS, "CdtrAcct");
+        Element creditorAccountId = Xmls.need(creditorAccount, NS, "Id");
+        String iban = Xmls.leaf(Xmls.need(creditorAccountId, NS, "IBAN"));
+        Xmls.noExtras(creditorAccountId, NS, "IBAN");
+        Xmls.noExtras(creditorAccount, NS, "Id");
+
         String rem = null;
         Element rmt = Xmls.child(c, NS, "RmtInf");
         if (rmt != null) {
             rem = Xmls.leaf(Xmls.need(rmt, NS, "Ustrd"));
+            Xmls.noExtras(rmt, NS, "Ustrd");
         }
+        Xmls.noExtras(c, NS, "PmtId", "Amt", "CdtrAgt", "Cdtr", "CdtrAcct", "RmtInf");
         return new Credit(e2e, money, name, address, iban, bic, rem);
     }
 
